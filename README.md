@@ -18,6 +18,12 @@ A közvetlen `file://` megnyitás helyett használj HTTP-szervert, mert a játé
 
 A felső sávban választható a **Magyar / English / Español / Français** nyelv. Első megnyitáskor a játék a böngésző támogatott nyelvét használja (egyébként angolt), utána megjegyzi a választást. A nyelvváltás nem módosítja a fa díszeit vagy a játékállást.
 
+## Választható szobabelsők
+
+A **Hangulat / Szobabelső** panelen hat fotórealisztikus háttér választható: klasszikus nappali, skandináv otthon, elegáns kastély, hegyi faház, modern városi lakás és a Mikulás műhelye. Mindegyikhez külön nappali és esti kép, valamint hozzá igazított 3D megvilágítás tartozik. Az eredeti egyszerű háttér is elérhető.
+
+A háttér és a napszak a játékállással együtt mentődik; a nyelvváltás nem változtatja meg őket. A fa továbbra is szabadon forgatható a háttér előtt, amely a PNG-képen is megjelenik. A saját, generált fotóhátterek WebP formátumban helyben, a `rooms/` mappában vannak.
+
 ## Játékmenet
 
 - Egérrel húzva vagy egy ujjal mozgatva körbeforgathatod a 360°-os fát.
