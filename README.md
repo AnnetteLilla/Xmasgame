@@ -25,6 +25,7 @@ A felső sávban választható a **Magyar / English / Español / Français** nye
 - A hat kategóriából válassz díszt, majd kattints a fa ágára; az ajándékot a szőnyegre helyezd. A csúcsdísz és a fényfüzér választáskor automatikusan megjelenik.
 - A kijelölt dísz színe, mérete, forgatása és anyagának fényessége módosítható. Szerkesztés módban a dísz áthelyezhető és törölhető.
 - A fényfüzérek, a nappali/esti világítás, a finom lengés és a varázsdíszítés külön funkciók.
+- A Hangulat rész Háttérzene menüjében bekapcsolható az **Xmas Decoration** zene, amely folyamatosan ismétlődik. A **Nincs zene** lehetőség leállítja a lejátszást. Új megnyitáskor a játék csendben indul.
 - Az állapot automatikusan helyben mentődik. A **Mentés** gomb kézi mentést végez; a **Kép mentése** PNG-képet készít.
 - A visszavonás gomb (vagy Ctrl+Z) az utolsó szerkesztési műveleteket vonja vissza. A Delete a kijelölt díszt törli.
 

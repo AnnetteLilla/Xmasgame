@@ -45,9 +45,19 @@
     <div class="mood-row" role="group" aria-label="Megvilágítás" data-i18n-aria="lighting"><button class="mood active" data-mood="day" data-i18n="day">✧ Nappal</button><button class="mood" data-mood="night" data-i18n="night">☾ Este</button></div>
     <div class="switch-row"><label for="blink" data-i18n="blink">Fényfüzér villogása</label><input id="blink" type="checkbox" class="switch"></div>
     <div class="switch-row"><label for="sway" data-i18n="sway">Díszek finom lengése</label><input id="sway" type="checkbox" class="switch" checked></div>
+    <div class="music-row">
+      <label for="music" data-i18n="backgroundMusic">Háttérzene</label>
+      <select id="music" aria-describedby="musicError">
+        <option value="off" data-i18n="musicOff">Nincs zene</option>
+        <option value="xmas">Xmas Decoration</option>
+      </select>
+    </div>
+    <p id="musicError" class="guide" data-i18n="musicError" role="status" hidden>Nem sikerült elindítani a zenét. Próbáld újra.</p>
+    <audio id="backgroundAudio" src="./xmas-decoration.mp3" preload="none" loop hidden></audio>
     <div class="bottom-actions"><button id="decorate" class="secondary" data-i18n="decorate">Varázsdíszítés</button><button id="clear" class="text-btn danger" data-i18n="clear">Fa ürítése</button></div>
     <p class="guide" data-i18n="guide">Húzás: forgatás · Görgő / két ujj: zoom · Kattintás: elhelyezés vagy kijelölés.</p>
   </aside>
 </main>
+<script type="module" src="./music.js"></script>
 <script type="module" src="./game.js"></script>
 </body></html>

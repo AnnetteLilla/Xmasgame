@@ -12,3 +12,9 @@
 .top-actions{align-items:center;flex-shrink:0}.brand{min-width:0}.brand h1,.brand p{overflow-wrap:break-word}.ornament span{overflow-wrap:anywhere}
 @media(max-width:680px){.topbar{flex-wrap:wrap;gap:10px}.brand{flex:1 1 100%}.top-actions{flex:1 1 100%;justify-content:space-between;gap:6px;flex-wrap:wrap}.language-picker{padding:0 8px}.language-picker select{font-size:12px;padding:8px 0}.brand p{max-width:100%;letter-spacing:1px}.top-actions .primary,.top-actions .secondary{white-space:normal}}
 @media(max-width:380px){.language-picker>span{display:none}.top-actions .primary,.top-actions .secondary{padding:8px;font-size:11px}}
+
+/* Optional background music in the atmosphere panel. */
+.music-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:12px 0;color:var(--muted);font-size:12px}
+.music-row select{font:inherit;min-width:0;max-width:100%;padding:8px 10px;color:var(--cream);background:#23362a;border:1px solid #44604b;border-radius:7px;cursor:pointer}
+.music-row select:focus-visible{outline:2px solid #ffd58a;outline-offset:3px}
+.music-row option{background:var(--panel);color:var(--cream)}
