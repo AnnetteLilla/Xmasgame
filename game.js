@@ -1,40 +1,44 @@
 import * as THREE from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {RoomEnvironment} from './vendor/RoomEnvironment.js';
+import {t, ornamentCount, initializeLanguage, setLanguage} from './i18n.js';
 
 const $=id=>document.getElementById(id);
+initializeLanguage();
+let refreshGameLanguage=()=>{};
+$('language').addEventListener('change',e=>{if(setLanguage(e.target.value))refreshGameLanguage();});
 const TAU=Math.PI*2, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const KEY='teli-muhely-v1';
 const items=[
- {id:'red',cat:'Gömbök',name:'Piros üveg',type:'ball',color:'#b9182c',gloss:94},
- {id:'gold',cat:'Gömbök',name:'Arany',type:'ball',color:'#d5a448',gloss:88},
- {id:'silver',cat:'Gömbök',name:'Ezüst',type:'ball',color:'#d1d9df',gloss:95},
- {id:'blue',cat:'Gömbök',name:'Kék üveg',type:'ball',color:'#214eaa',gloss:90},
- {id:'pearl',cat:'Gömbök',name:'Gyöngyház',type:'ball',color:'#f0dfc2',gloss:55},
- {id:'ribbed',cat:'Gömbök',name:'Bordázott',type:'ribbed',color:'#b76e46',gloss:70},
- {id:'warm',cat:'Fények',name:'Meleg fehér',type:'lights',color:'#ffd08a',gloss:90},
- {id:'multi',cat:'Fények',name:'Színes fények',type:'lights',color:'#ff9c45',multi:true,gloss:90},
- {id:'ice',cat:'Fények',name:'Jégfehér',type:'lights',color:'#b9eaff',gloss:90},
- {id:'bowred',cat:'Szalagok',name:'Bársonymasni',type:'bow',color:'#9b2031',gloss:25},
- {id:'bowgold',cat:'Szalagok',name:'Aranymasni',type:'bow',color:'#d8ab56',gloss:68},
- {id:'bowwhite',cat:'Szalagok',name:'Selyemmasni',type:'bow',color:'#efe3c9',gloss:46},
- {id:'star',cat:'Csúcsdíszek',name:'Aranycsillag',type:'star',color:'#e4b54e',gloss:85},
- {id:'spire',cat:'Csúcsdíszek',name:'Üvegcsúcs',type:'spire',color:'#b32b37',gloss:95},
- {id:'snowflake',cat:'Figurák',name:'Hópehely',type:'flake',color:'#d4e5e8',gloss:90},
- {id:'candy',cat:'Figurák',name:'Cukorpálca',type:'candy',color:'#d3313e',gloss:70},
- {id:'bell',cat:'Figurák',name:'Aranycsengő',type:'bell',color:'#d2a44d',gloss:85},
- {id:'giftred',cat:'Ajándékok',name:'Piros doboz',type:'gift',color:'#a72736',gloss:28},
- {id:'giftgreen',cat:'Ajándékok',name:'Zöld doboz',type:'gift',color:'#245c42',gloss:30},
- {id:'giftcream',cat:'Ajándékok',name:'Krém doboz',type:'gift',color:'#dac7a4',gloss:32}
+ {id:'red',cat:'baubles',type:'ball',color:'#b9182c',gloss:94},
+ {id:'gold',cat:'baubles',type:'ball',color:'#d5a448',gloss:88},
+ {id:'silver',cat:'baubles',type:'ball',color:'#d1d9df',gloss:95},
+ {id:'blue',cat:'baubles',type:'ball',color:'#214eaa',gloss:90},
+ {id:'pearl',cat:'baubles',type:'ball',color:'#f0dfc2',gloss:55},
+ {id:'ribbed',cat:'baubles',type:'ribbed',color:'#b76e46',gloss:70},
+ {id:'warm',cat:'lights',type:'lights',color:'#ffd08a',gloss:90},
+ {id:'multi',cat:'lights',type:'lights',color:'#ff9c45',multi:true,gloss:90},
+ {id:'ice',cat:'lights',type:'lights',color:'#b9eaff',gloss:90},
+ {id:'bowred',cat:'ribbons',type:'bow',color:'#9b2031',gloss:25},
+ {id:'bowgold',cat:'ribbons',type:'bow',color:'#d8ab56',gloss:68},
+ {id:'bowwhite',cat:'ribbons',type:'bow',color:'#efe3c9',gloss:46},
+ {id:'star',cat:'toppers',type:'star',color:'#e4b54e',gloss:85},
+ {id:'spire',cat:'toppers',type:'spire',color:'#b32b37',gloss:95},
+ {id:'snowflake',cat:'figures',type:'flake',color:'#d4e5e8',gloss:90},
+ {id:'candy',cat:'figures',type:'candy',color:'#d3313e',gloss:70},
+ {id:'bell',cat:'figures',type:'bell',color:'#d2a44d',gloss:85},
+ {id:'giftred',cat:'gifts',type:'gift',color:'#a72736',gloss:28},
+ {id:'giftgreen',cat:'gifts',type:'gift',color:'#245c42',gloss:30},
+ {id:'giftcream',cat:'gifts',type:'gift',color:'#dac7a4',gloss:32}
 ];
 const byId=Object.fromEntries(items.map(i=>[i.id,i]));
 let preset={item:'red',color:byId.red.color,size:1,angle:0,gloss:94};
-let category='Gömbök',mode='place',selected=null,moving=false,mood='day',blink=false,sway=true;
+let category='baubles',mode='place',selected=null,moving=false,mood='day',blink=false,sway=true;
 let decorations=[],history=[],nextId=1,toastTimer,ready=false,needsRender=true,lastDraw=0;
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});}
-catch(e){$('loading').textContent='A játékhoz WebGL-képes böngésző és engedélyezett hardveres gyorsítás szükséges.';throw e;}
+catch(e){$('loading').querySelector('.spinner')?.remove();$('loadingText').dataset.i18n='webglError';$('loadingText').textContent=t('webglError');throw e;}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
@@ -134,39 +138,42 @@ function makeThumbs(){
  r.setPixelRatio(ratio);r.toneMappingExposure=exposure;r.shadowMap.enabled=shadow;r.shadowMap.needsUpdate=true;r.setClearColor(oldColor,oldAlpha);resize();return out;
 }
 let thumbs={};
+let lastToast=null;
+const itemName=id=>t('item.'+id);
+function toastText(key,params){return t(key,params.itemId?{...params,name:itemName(params.itemId)}:params);}
 function snapshot(){return {decorations:decorations.map(({object,...d})=>({...d,position:[...d.position]})),mood,blink,sway};}
 function remember(){history.push(snapshot());if(history.length>35)history.shift();$('undo').disabled=false;}
-function storeLocal(show=false){try{localStorage.setItem(KEY,JSON.stringify(snapshot()));if(show)toast('A karácsonyfa elmentve.');}catch(e){if(show)toast('A böngészőben nem sikerült menteni.');}}
-function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2300);}
+function storeLocal(show=false){try{localStorage.setItem(KEY,JSON.stringify(snapshot()));if(show)toast('saved');}catch(e){if(show)toast('saveError');}}
+function toast(key,params={}){lastToast={key,params};$('toast').textContent=toastText(key,params);$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').classList.remove('show');lastToast=null;},2300);}
 function disposeModel(obj){obj.traverse(o=>{if(o.isMesh){if(o.geometry&& !Object.values(geoms).includes(o.geometry))o.geometry.dispose();if(![goldMat,blackGreen].includes(o.material))o.material.dispose();}if(o.isSprite)o.material.dispose();});}
 function rebuild(d){needsRender=true;renderer.shadowMap.needsUpdate=true;if(d.object){decorGroup.remove(d.object);disposeModel(d.object);}const shell=new THREE.Group();const obj=model(d);shell.add(obj);shell.position.fromArray(d.position);shell.scale.setScalar(byId[d.item].type==='lights'?1:d.size);const typ=byId[d.item].type;if(!['lights','gift'].includes(typ)){const a=Math.atan2(d.position[0],d.position[2]);shell.rotation.y=a+d.angle*Math.PI/180;}else shell.rotation.y=d.angle*Math.PI/180;shell.userData.decorationId=d.id;decorGroup.add(shell);d.object=shell;return d;}
 function add(item,position,options=preset,save=true){
- if(decorations.length>=300){toast('Legfeljebb 300 dísz helyezhető el.');return null;}if(save)remember();const d={id:nextId++,item,position:position.toArray(),color:options.color,size:options.size,angle:options.angle,gloss:options.gloss};if(['star','spire'].includes(byId[item].type)){const old=decorations.filter(x=>['star','spire'].includes(byId[x.item].type));for(const x of old)remove(x,false);}decorations.push(d);rebuild(d);updateCounter();storeLocal();return d;
+ if(decorations.length>=300){toast('maxDecorations');return null;}if(save)remember();const d={id:nextId++,item,position:position.toArray(),color:options.color,size:options.size,angle:options.angle,gloss:options.gloss};if(['star','spire'].includes(byId[item].type)){const old=decorations.filter(x=>['star','spire'].includes(byId[x.item].type));for(const x of old)remove(x,false);}decorations.push(d);rebuild(d);updateCounter();storeLocal();return d;
 }
 function remove(d,save=true){needsRender=true;renderer.shadowMap.needsUpdate=true;if(save)remember();decorGroup.remove(d.object);disposeModel(d.object);decorations=decorations.filter(x=>x!==d);if(selected===d)selected=null;updateCounter();storeLocal();syncSettings();}
 function clearAll(){moving=false;needsRender=true;renderer.shadowMap.needsUpdate=true;for(const d of decorations){decorGroup.remove(d.object);disposeModel(d.object);}decorations=[];selected=null;updateCounter();}
-function updateCounter(){$('counter').textContent=decorations.length+' dísz';$('deleteSelected').disabled=!selected;}
+function updateCounter(){$('counter').textContent=ornamentCount(decorations.length);$('deleteSelected').disabled=!selected;}
 function restore(data){
  clearAll();nextId=1;
  for(const d of (Array.isArray(data?.decorations)?data.decorations:[]).slice(0,300)){if(!byId[d.item]||!Array.isArray(d.position)||d.position.length!==3||!d.position.every(Number.isFinite))continue;const clean={id:nextId++,item:d.item,position:d.position.map(x=>clamp(x,-8,8)),color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:byId[d.item].color,size:clamp(Number(d.size)||1,.6,1.7),angle:clamp(Number(d.angle)||0,0,360),gloss:clamp(Number(d.gloss)||0,0,100)};decorations.push(clean);rebuild(clean);}
  blink=!!data.blink;sway=data.sway!==false;setMood(data.mood==='night'?'night':'day',false);$('blink').checked=blink;$('sway').checked=sway;updateCounter();syncSettings();
 }
-function renderCategories(){const host=$('categories');host.replaceChildren();for(const name of new Set(items.map(i=>i.cat))){const b=document.createElement('button');b.className='category'+(category===name?' active':'');b.textContent=name;b.setAttribute('aria-pressed',String(category===name));b.onclick=()=>{category=name;renderCategories();renderPalette();};host.append(b);}}
-function renderPalette(){const host=$('palette');host.replaceChildren();for(const i of items.filter(x=>x.cat===category)){const b=document.createElement('button');b.className='ornament'+(preset.item===i.id&&mode==='place'?' active':'');b.setAttribute('aria-pressed',String(preset.item===i.id&&mode==='place'));const img=document.createElement('img');img.alt='';img.src=thumbs[i.id]||'';const label=document.createElement('span');label.textContent=i.name;b.append(img,label);b.onclick=()=>{preset={item:i.id,color:i.color,size:1,angle:0,gloss:i.gloss};setMode('place');if(i.type==='lights'){add(i.id,V(),preset);toast('Fényfüzér elhelyezve.');}else if(['star','spire'].includes(i.type)){add(i.id,V(0,4.66,0),preset);toast('Csúcsdísz elhelyezve.');}renderPalette();syncSettings();};host.append(b);}}
+function renderCategories(){const host=$('categories');host.replaceChildren();for(const name of new Set(items.map(i=>i.cat))){const b=document.createElement('button');b.className='category'+(category===name?' active':'');b.textContent=t('cat.'+name);b.setAttribute('aria-pressed',String(category===name));b.onclick=()=>{category=name;renderCategories();renderPalette();};host.append(b);}}
+function renderPalette(){const host=$('palette');host.replaceChildren();for(const i of items.filter(x=>x.cat===category)){const b=document.createElement('button');b.className='ornament'+(preset.item===i.id&&mode==='place'?' active':'');b.setAttribute('aria-pressed',String(preset.item===i.id&&mode==='place'));const img=document.createElement('img');img.alt='';if(thumbs[i.id])img.src=thumbs[i.id];const label=document.createElement('span');label.textContent=itemName(i.id);b.append(img,label);b.onclick=()=>{preset={item:i.id,color:i.color,size:1,angle:0,gloss:i.gloss};setMode('place');if(i.type==='lights'){add(i.id,V(),preset);toast('lightsAdded');}else if(['star','spire'].includes(i.type)){add(i.id,V(0,4.66,0),preset);toast('topperAdded');}renderPalette();syncSettings();};host.append(b);}}
 function setMode(m){moving=false;mode=m;if(m==='place')selected=null;$('placeMode').classList.toggle('active',m==='place');$('editMode').classList.toggle('active',m==='edit');$('placeMode').setAttribute('aria-pressed',String(m==='place'));$('editMode').setAttribute('aria-pressed',String(m==='edit'));syncSettings();renderPalette();}
-function syncSettings(){const d=mode==='edit'?selected:preset;$('settingsTitle').textContent=mode==='edit'?'Kijelölt dísz':'Dísz beállításai';$('selectionLabel').textContent=d?byId[d.item].name:'Nincs kijelölve';for(const id of ['color','size','angle','gloss','restoreColor'])$(id).disabled=!d;if(d){$('color').value=d.color;$('size').value=Math.round(d.size*100);$('angle').value=d.angle;$('gloss').value=d.gloss;}$('sizeVal').textContent=d?Math.round(d.size*100)+'%':'—';$('angleVal').textContent=d?d.angle+'°':'—';$('glossVal').textContent=d?d.gloss+'%':'—';$('deleteSelected').disabled=!selected;
- const type=d?byId[d.item].type:'';$('moveSelected').disabled=!selected||['lights','star','spire'].includes(type);$('moveSelected').setAttribute('aria-pressed',String(moving));$('moveSelected').textContent=moving?'Áthelyezés megszakítása':'Kijelölt dísz áthelyezése';$('size').disabled=!d||type==='lights';$('hint').textContent=mode==='edit'?(selected?'Módosítsd a kijelölt díszt, vagy kattints másikra.':'Kattints egy díszre a kijelöléshez.'):(type==='gift'?'Kattints a fa körüli szőnyegre.':type==='lights'?'Kattints a fára újabb fényfüzérhez.':['star','spire'].includes(type)?'A csúcsdísz a fa tetejére kerül.':'Válassz díszt, majd kattints a fa egyik ágára.');if(moving)$('hint').textContent='Kattints az új helyre a dísz áthelyezéséhez.';}
+function syncSettings(){const d=mode==='edit'?selected:preset;$('settingsTitle').textContent=mode==='edit'?t('selected'):t('settings');$('selectionLabel').textContent=d?itemName(d.item):t('noSelection');for(const id of ['color','size','angle','gloss','restoreColor'])$(id).disabled=!d;if(d){$('color').value=d.color;$('size').value=Math.round(d.size*100);$('angle').value=d.angle;$('gloss').value=d.gloss;}$('sizeVal').textContent=d?Math.round(d.size*100)+'%':'—';$('angleVal').textContent=d?d.angle+'°':'—';$('glossVal').textContent=d?d.gloss+'%':'—';$('deleteSelected').disabled=!selected;
+ const type=d?byId[d.item].type:'';$('moveSelected').disabled=!selected||['lights','star','spire'].includes(type);$('moveSelected').setAttribute('aria-pressed',String(moving));$('moveSelected').textContent=moving?t('cancelMove'):t('moveSelected');$('size').disabled=!d||type==='lights';$('hint').textContent=mode==='edit'?(selected?t('hintSelected'):t('hintEdit')):(type==='gift'?t('hintGift'):type==='lights'?t('hintLights'):['star','spire'].includes(type)?t('hintTop'):t('hintPlace'));if(moving)$('hint').textContent=t('hintMove');}
 function updateOption(key,val){const d=mode==='edit'?selected:preset;if(!d)return;d[key]=val;if(mode==='edit'){rebuild(d);storeLocal();}syncSettings();}
 for(const [id,key,convert] of [['color','color',v=>v],['size','size',v=>Number(v)/100],['angle','angle',Number],['gloss','gloss',Number]]){$(id).addEventListener('pointerdown',()=>{if(mode==='edit'&&selected)remember();});$(id).addEventListener('input',e=>updateOption(key,convert(e.target.value)));$(id).addEventListener('keydown',e=>{if(mode==='edit'&&selected&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))remember();});}
 $('restoreColor').onclick=()=>{const d=mode==='edit'?selected:preset;if(!d)return;if(mode==='edit')remember();updateOption('color',byId[d.item].color);};
 $('moveSelected').onclick=()=>{if(!selected)return;moving=!moving;syncSettings();};
-$('placeMode').onclick=()=>setMode('place');$('editMode').onclick=()=>setMode('edit');$('deleteSelected').onclick=()=>{if(selected){remove(selected);toast('Dísz eltávolítva.');}};
-$('undo').onclick=()=>{if(history.length){restore(history.pop());storeLocal();$('undo').disabled=!history.length;toast('Visszavonva.');}};
+$('placeMode').onclick=()=>setMode('place');$('editMode').onclick=()=>setMode('edit');$('deleteSelected').onclick=()=>{if(selected){remove(selected);toast('removed');}};
+$('undo').onclick=()=>{if(history.length){restore(history.pop());storeLocal();$('undo').disabled=!history.length;toast('undone');}};
 $('save').onclick=()=>storeLocal(true);
-$('photo').onclick=()=>{renderer.render(scene,camera);renderer.domElement.toBlob(blob=>{if(!blob){toast('Nem sikerült képet menteni.');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='karacsonyfam.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('A kép elkészült.');},'image/png');};
-$('clear').onclick=()=>{if(!decorations.length)return;if(confirm('Biztosan eltávolítod az összes díszt?')){remember();clearAll();setMode('place');storeLocal();toast('A fa újra díszíthető.');}};
-$('decorate').onclick=()=>{if(decorations.length&&!confirm('A varázsdíszítés lecseréli a jelenlegi díszeket. Folytatod?'))return;remember();clearAll();let k=0;for(let y=.95;y<4.2;y+=.45){let n=Math.max(3,Math.round(radius(y)*6));for(let j=0;j<n;j++){let a=j*TAU/n+k*.77,r=radius(y)*.98;let i=byId[['red','gold','pearl','ribbed'][k++%4]];add(i.id,V(Math.cos(a)*r,y,Math.sin(a)*r),{color:i.color,size:.8+Math.random()*.4,angle:0,gloss:i.gloss},false);}}
- add('warm',V(),{color:byId.warm.color,size:1,angle:0,gloss:90},false);add('star',V(0,4.66,0),{color:byId.star.color,size:1,angle:0,gloss:85},false);for(let i=0;i<4;i++){const a=i*1.43;const x=byId[['giftred','giftgreen','giftcream'][i%3]];add(x.id,V(Math.cos(a)*1.32,.025,Math.sin(a)*1.32),{color:x.color,size:1,angle:i*30,gloss:x.gloss},false);}storeLocal();toast('Megérkezett a karácsonyi varázslat!');};
+$('photo').onclick=()=>{renderer.render(scene,camera);renderer.domElement.toBlob(blob=>{if(!blob){toast('photoError');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=t('photoFilename');a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('photoReady');},'image/png');};
+$('clear').onclick=()=>{if(!decorations.length)return;if(confirm(t('confirmClear'))){remember();clearAll();setMode('place');storeLocal();toast('cleared');}};
+$('decorate').onclick=()=>{if(decorations.length&&!confirm(t('confirmDecorate')))return;remember();clearAll();let k=0;for(let y=.95;y<4.2;y+=.45){let n=Math.max(3,Math.round(radius(y)*6));for(let j=0;j<n;j++){let a=j*TAU/n+k*.77,r=radius(y)*.98;let i=byId[['red','gold','pearl','ribbed'][k++%4]];add(i.id,V(Math.cos(a)*r,y,Math.sin(a)*r),{color:i.color,size:.8+Math.random()*.4,angle:0,gloss:i.gloss},false);}}
+ add('warm',V(),{color:byId.warm.color,size:1,angle:0,gloss:90},false);add('star',V(0,4.66,0),{color:byId.star.color,size:1,angle:0,gloss:85},false);for(let i=0;i<4;i++){const a=i*1.43;const x=byId[['giftred','giftgreen','giftcream'][i%3]];add(x.id,V(Math.cos(a)*1.32,.025,Math.sin(a)*1.32),{color:x.color,size:1,angle:i*30,gloss:x.gloss},false);}storeLocal();toast('decorated');};
 function setMood(m,save=true){needsRender=true;renderer.shadowMap.needsUpdate=true;if(save)remember();mood=m;const night=m==='night';scene.background.set(night?'#263b3d':'#a89a87');scene.fog.color.copy(scene.background);hemi.intensity=night?.48:1.25;key.intensity=night?1.08:2.5;fill.intensity=night?.85:.95;nightLamp.intensity=night?19:0;renderer.toneMappingExposure=night?.93:1.1;document.querySelectorAll('.mood').forEach(b=>{b.classList.toggle('active',b.dataset.mood===m);b.setAttribute('aria-pressed',String(b.dataset.mood===m));});if(save)storeLocal();}
 document.querySelectorAll('.mood').forEach(b=>b.onclick=()=>setMood(b.dataset.mood));
 $('blink').onchange=e=>{remember();blink=e.target.checked;needsRender=true;storeLocal();};$('sway').onchange=e=>{remember();sway=e.target.checked;needsRender=true;storeLocal();};
@@ -175,9 +182,9 @@ $('zoomIn').onclick=()=>zoom(.87);$('zoomOut').onclick=()=>zoom(1.15);$('resetVi
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),floorPlane=new THREE.Plane(V(0,1,0),-.025);let down=null,activePointers=new Set();
 renderer.domElement.addEventListener('pointerdown',e=>{activePointers.add(e.pointerId);if(activePointers.size===1&&e.button===0)down={x:e.clientX,y:e.clientY,id:e.pointerId};else down=null;});
 renderer.domElement.addEventListener('pointercancel',e=>{activePointers.delete(e.pointerId);down=null;});
-window.addEventListener('pointerup',e=>{activePointers.delete(e.pointerId);if(!down||e.pointerId!==down.id)return;const d=down;down=null;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>7||!ready||decorations.length>=300&&mode==='place'){if(decorations.length>=300)toast('Legfeljebb 300 dísz helyezhető el.');return;}const rect=renderer.domElement.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)return;ndc.set((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1);ray.setFromCamera(ndc,camera);
- if(mode==='edit'&&moving&&selected){let p=V();if(byId[selected.item].type==='gift'){if(!ray.ray.intersectPlane(floorPlane,p)||Math.hypot(p.x,p.z)>2.33)return;}else{let hits=ray.intersectObject(foliage);if(!hits.length)hits=ray.intersectObject(hitCone);if(!hits.length)return;p=hits[0].point.clone();p.addScaledVector(V(p.x,0,p.z).normalize(),.12*selected.size);p.y=clamp(p.y-.05,.37,4.48);}remember();selected.position=p.toArray();rebuild(selected);moving=false;syncSettings();storeLocal();toast('Dísz áthelyezve.');return;}
- if(mode==='edit'){const hits=ray.intersectObjects(decorGroup.children,true);let o=hits.find(h=>h.object.isMesh)?.object;while(o&&o.userData.decorationId===undefined)o=o.parent;selected=decorations.find(d=>d.id===o?.userData.decorationId)||null;syncSettings();if(selected)toast(byId[selected.item].name+' kijelölve.');return;}
+window.addEventListener('pointerup',e=>{activePointers.delete(e.pointerId);if(!down||e.pointerId!==down.id)return;const d=down;down=null;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>7||!ready||decorations.length>=300&&mode==='place'){if(decorations.length>=300)toast('maxDecorations');return;}const rect=renderer.domElement.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)return;ndc.set((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1);ray.setFromCamera(ndc,camera);
+ if(mode==='edit'&&moving&&selected){let p=V();if(byId[selected.item].type==='gift'){if(!ray.ray.intersectPlane(floorPlane,p)||Math.hypot(p.x,p.z)>2.33)return;}else{let hits=ray.intersectObject(foliage);if(!hits.length)hits=ray.intersectObject(hitCone);if(!hits.length)return;p=hits[0].point.clone();p.addScaledVector(V(p.x,0,p.z).normalize(),.12*selected.size);p.y=clamp(p.y-.05,.37,4.48);}remember();selected.position=p.toArray();rebuild(selected);moving=false;syncSettings();storeLocal();toast('moved');return;}
+ if(mode==='edit'){const hits=ray.intersectObjects(decorGroup.children,true);let o=hits.find(h=>h.object.isMesh)?.object;while(o&&o.userData.decorationId===undefined)o=o.parent;selected=decorations.find(d=>d.id===o?.userData.decorationId)||null;syncSettings();if(selected)toast('ornamentSelected',{itemId:selected.item});return;}
  const i=byId[preset.item];if(i.type==='lights'){add(i.id,V());return;}if(['star','spire'].includes(i.type)){add(i.id,V(0,4.66,0));return;}if(i.type==='gift'){const p=V();if(ray.ray.intersectPlane(floorPlane,p)&&Math.hypot(p.x,p.z)<2.33){if(Math.hypot(p.x,p.z)<.62){p.x=.92;p.z=.65;}add(i.id,p);}return;}
  let hits=ray.intersectObject(foliage);if(!hits.length)hits=ray.intersectObject(hitCone);if(!hits.length)return;const p=hits[0].point.clone();const radial=V(p.x,0,p.z).normalize();p.addScaledVector(radial,.12*preset.size);p.y=clamp(p.y-.05,.37,4.48);add(i.id,p);
 });
@@ -185,6 +192,7 @@ window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCa
 controls.addEventListener('change',()=>{needsRender=true;});
 const resize=()=>{needsRender=true;const rect=$('viewport').getBoundingClientRect();camera.aspect=rect.width/Math.max(1,rect.height);camera.updateProjectionMatrix();renderer.setSize(rect.width,Math.max(1,rect.height),false);};new ResizeObserver(resize).observe($('viewport'));resize();
 function tick(t){requestAnimationFrame(tick);controls.update();const animated=decorations.length&&(sway||blink);if(!needsRender&&(!animated||t-lastDraw<45))return;if(t-lastDraw<30)return;lastDraw=t;needsRender=false;for(const d of decorations){const g=d.object.children[0];if(byId[d.item].type==='lights'){const intensity=blink?1.4+1.3*(.5+.5*Math.sin(t*.004+d.id)):2.6;for(const b of g.userData.bulbs){b.bulb.material.emissiveIntensity=intensity;b.sprite.material.opacity=intensity/3;}}else if(!['gift','star','spire'].includes(byId[d.item].type)){g.rotation.z=sway?Math.sin(t*.0015+d.id*1.7)*.036:0;}}renderer.render(scene,camera);}
-renderCategories();syncSettings();$('undo').disabled=true;
+refreshGameLanguage=()=>{renderCategories();renderPalette();syncSettings();updateCounter();if(lastToast)$('toast').textContent=toastText(lastToast.key,lastToast.params);};
+refreshGameLanguage();$('undo').disabled=true;
 try {const saved=localStorage.getItem(KEY);if(saved)restore(JSON.parse(saved));}catch(e){console.warn('Mentés nem olvasható.',e);}
 requestAnimationFrame(()=>{try{thumbs=makeThumbs();}catch(e){console.warn('Előnézet hiba',e);}renderPalette();$('loading').hidden=true;ready=true;requestAnimationFrame(tick);});

@@ -8,45 +8,45 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><div><h1>Téli műhely</h1><p>Karácsonyfa-díszítő</p></div></div>
-  <div class="top-actions"><button id="save" class="secondary">Mentés</button><button id="photo" class="primary">Kép mentése <span aria-hidden="true">↓</span></button></div>
+  <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><div><h1 data-i18n="brand">Téli műhely</h1><p data-i18n="subtitle">Karácsonyfa-díszítő</p></div></div>
+  <div class="top-actions"><div class="language-picker"><span aria-hidden="true">🌐</span><select id="language" data-i18n-aria="language" aria-label="Nyelv"><option value="hu" lang="hu">Magyar</option><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option></select></div><button id="save" class="secondary" data-i18n="save">Mentés</button><button id="photo" class="primary"><span data-i18n="photo">Kép mentése</span> <span aria-hidden="true">↓</span></button></div>
 </header>
 <main class="layout">
-  <section class="stage" aria-label="Forgatható háromdimenziós karácsonyfa">
-    <div id="viewport" tabindex="0" aria-label="3D játéktér. Húzással forgatható."></div>
-    <div class="stage-top"><div class="pill"><span class="dot"></span> 3D játéktér</div><div class="pill" id="counter">0 dísz</div></div>
+  <section class="stage" aria-label="Forgatható háromdimenziós karácsonyfa" data-i18n-aria="stageAria">
+    <div id="viewport" tabindex="0" aria-label="3D játéktér. Húzással forgatható." data-i18n-aria="viewportAria"></div>
+    <div class="stage-top"><div class="pill"><span class="dot"></span><span data-i18n="stage">3D játéktér</span></div><div class="pill" id="counter">0 dísz</div></div>
     <div class="stage-bottom">
       <div id="hint" class="hint">Válassz díszt, majd kattints a fa egyik ágára.</div>
-      <div class="camera-tools" aria-label="Kamera">
-        <button id="zoomIn" title="Nagyítás" aria-label="Nagyítás">+</button>
-        <button id="zoomOut" title="Kicsinyítés" aria-label="Kicsinyítés">−</button>
-        <button id="resetView" title="Kamera alaphelyzet" aria-label="Kamera alaphelyzet">⌂</button>
-        <button id="rotate" title="Automatikus forgatás" aria-label="Automatikus forgatás" aria-pressed="false">↻</button>
+      <div class="camera-tools" aria-label="Kamera" data-i18n-aria="camera">
+        <button id="zoomIn" title="Nagyítás" aria-label="Nagyítás" data-i18n-title="zoomIn" data-i18n-aria="zoomIn">+</button>
+        <button id="zoomOut" title="Kicsinyítés" aria-label="Kicsinyítés" data-i18n-title="zoomOut" data-i18n-aria="zoomOut">−</button>
+        <button id="resetView" title="Kamera alaphelyzet" aria-label="Kamera alaphelyzet" data-i18n-title="resetView" data-i18n-aria="resetView">⌂</button>
+        <button id="rotate" title="Automatikus forgatás" aria-label="Automatikus forgatás" data-i18n-title="rotate" data-i18n-aria="rotate" aria-pressed="false">↻</button>
       </div>
     </div>
-    <div id="loading" class="loading"><span class="spinner"></span> A fenyő készül…</div>
+    <div id="loading" class="loading"><span class="spinner" aria-hidden="true"></span><span id="loadingText" data-i18n="loading">A fenyő készül…</span></div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </section>
   <aside class="panel">
-    <div class="panel-heading"><div><p class="eyebrow">A TE KARÁCSONYOD</p><h2>Díszítőelemek</h2></div><button id="undo" class="icon-btn" title="Visszavonás" aria-label="Visszavonás">↶</button></div>
-    <nav id="categories" class="categories" aria-label="Díszkategóriák"></nav>
-    <div id="palette" class="palette" aria-label="Választható díszek"></div>
+    <div class="panel-heading"><div><p class="eyebrow" data-i18n="eyebrow">A TE KARÁCSONYOD</p><h2 data-i18n="decorations">Díszítőelemek</h2></div><button id="undo" class="icon-btn" title="Visszavonás" aria-label="Visszavonás" data-i18n-title="undo" data-i18n-aria="undo">↶</button></div>
+    <nav id="categories" class="categories" aria-label="Díszkategóriák" data-i18n-aria="categories"></nav>
+    <div id="palette" class="palette" aria-label="Választható díszek" data-i18n-aria="palette"></div>
     <div class="separator"></div>
     <div class="section-title"><h3 id="settingsTitle">Dísz beállításai</h3><span id="selectionLabel">Piros üveggömb</span></div>
-    <div class="color-row"><label for="color">Szín</label><input id="color" type="color" value="#b31d32"><button id="restoreColor" class="text-btn">Alapértelmezett</button></div>
-    <label class="range-label" for="size">Méret <output id="sizeVal">100%</output></label><input id="size" type="range" min="60" max="170" value="100">
-    <label class="range-label" for="angle">Forgatás <output id="angleVal">0°</output></label><input id="angle" type="range" min="0" max="360" value="0">
-    <label class="range-label" for="gloss">Fényesség <output id="glossVal">80%</output></label><input id="gloss" type="range" min="0" max="100" value="80">
-    <div class="mode-row"><button id="placeMode" class="mode active" aria-pressed="true">+ Elhelyezés</button><button id="editMode" class="mode" aria-pressed="false">Szerkesztés</button></div>
+    <div class="color-row"><label for="color" data-i18n="color">Szín</label><input id="color" type="color" value="#b31d32"><button id="restoreColor" class="text-btn" data-i18n="restoreColor">Alapértelmezett</button></div>
+    <label class="range-label" for="size"><span data-i18n="size">Méret</span> <output id="sizeVal">100%</output></label><input id="size" type="range" min="60" max="170" value="100">
+    <label class="range-label" for="angle"><span data-i18n="angle">Forgatás</span> <output id="angleVal">0°</output></label><input id="angle" type="range" min="0" max="360" value="0">
+    <label class="range-label" for="gloss"><span data-i18n="gloss">Fényesség</span> <output id="glossVal">80%</output></label><input id="gloss" type="range" min="0" max="100" value="80">
+    <div class="mode-row"><button id="placeMode" class="mode active" data-i18n="placeMode" aria-pressed="true">+ Elhelyezés</button><button id="editMode" class="mode" data-i18n="editMode" aria-pressed="false">Szerkesztés</button></div>
     <button id="moveSelected" class="secondary move-btn" disabled>Kijelölt dísz áthelyezése</button>
-    <button id="deleteSelected" class="delete-btn" disabled>Kijelölt dísz törlése</button>
+    <button id="deleteSelected" class="delete-btn" data-i18n="deleteSelected" disabled>Kijelölt dísz törlése</button>
     <div class="separator"></div>
-    <div class="section-title"><h3>Hangulat</h3></div>
-    <div class="mood-row" role="group" aria-label="Megvilágítás"><button class="mood active" data-mood="day">✧ Nappal</button><button class="mood" data-mood="night">☾ Este</button></div>
-    <div class="switch-row"><label for="blink">Fényfüzér villogása</label><input id="blink" type="checkbox" class="switch"></div>
-    <div class="switch-row"><label for="sway">Díszek finom lengése</label><input id="sway" type="checkbox" class="switch" checked></div>
-    <div class="bottom-actions"><button id="decorate" class="secondary">Varázsdíszítés</button><button id="clear" class="text-btn danger">Fa ürítése</button></div>
-    <p class="guide">Húzás: forgatás · Görgő / két ujj: zoom · Kattintás: elhelyezés vagy kijelölés.</p>
+    <div class="section-title"><h3 data-i18n="mood">Hangulat</h3></div>
+    <div class="mood-row" role="group" aria-label="Megvilágítás" data-i18n-aria="lighting"><button class="mood active" data-mood="day" data-i18n="day">✧ Nappal</button><button class="mood" data-mood="night" data-i18n="night">☾ Este</button></div>
+    <div class="switch-row"><label for="blink" data-i18n="blink">Fényfüzér villogása</label><input id="blink" type="checkbox" class="switch"></div>
+    <div class="switch-row"><label for="sway" data-i18n="sway">Díszek finom lengése</label><input id="sway" type="checkbox" class="switch" checked></div>
+    <div class="bottom-actions"><button id="decorate" class="secondary" data-i18n="decorate">Varázsdíszítés</button><button id="clear" class="text-btn danger" data-i18n="clear">Fa ürítése</button></div>
+    <p class="guide" data-i18n="guide">Húzás: forgatás · Görgő / két ujj: zoom · Kattintás: elhelyezés vagy kijelölés.</p>
   </aside>
 </main>
 <script type="module" src="./game.js"></script>

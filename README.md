@@ -1,6 +1,6 @@
 # Téli műhely 🎄
 
-Magyar nyelvű, valódi 3D karácsonyfa-díszítő játék. A fenyő ágai és tűlevelei, a díszek, az anyagok és a fények procedurálisan készülnek. Nem kell hozzá távoli kép-, betűtípus- vagy JavaScript-szolgáltatás.
+Magyar, angol, spanyol és francia nyelvű, valódi 3D karácsonyfa-díszítő játék. A fenyő ágai és tűlevelei, a díszek, az anyagok és a fények procedurálisan készülnek. Nem kell hozzá távoli kép-, betűtípus- vagy JavaScript-szolgáltatás.
 
 ## Indítás
 
@@ -13,6 +13,10 @@ python3 -m http.server 8000
 Ezután nyisd meg a böngészőben: http://localhost:8000
 
 A közvetlen `file://` megnyitás helyett használj HTTP-szervert, mert a játék JavaScript-modulokat használ. Modern, WebGL 2-t támogató böngésző szükséges.
+
+## Nyelvválasztás / Language
+
+A felső sávban választható a **Magyar / English / Español / Français** nyelv. Első megnyitáskor a játék a böngésző támogatott nyelvét használja (egyébként angolt), utána megjegyzi a választást. A nyelvváltás nem módosítja a fa díszeit vagy a játékállást.
 
 ## Játékmenet
 

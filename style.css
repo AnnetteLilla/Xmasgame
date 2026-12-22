@@ -3,3 +3,12 @@
 .move-btn{width:100%;margin-bottom:7px}.move-btn[aria-pressed=true]{background:#997040;color:#fff4db}
 /* A játéktér az oldalsó panel hosszától függetlenül a képernyőn marad. */
 @media(min-width:851px){.stage{position:sticky;top:14px;height:calc(100vh - 112px);height:calc(100dvh - 112px);min-height:480px;align-self:start}}
+
+/* Language selector; keep the controls readable in every supported language. */
+.language-picker{display:flex;align-items:center;gap:7px;background:#23362a;border:1px solid #44604b;border-radius:8px;padding:0 10px;flex-shrink:0;color:var(--cream)}
+.language-picker>span{font-size:15px;line-height:1}.language-picker select{font:inherit;font-size:13px;font-weight:600;min-width:0;background:transparent;color:var(--cream);border:0;cursor:pointer;padding:9px 0}
+.language-picker option{background:var(--panel);color:var(--cream)}
+.language-picker select:focus-visible{outline:2px solid #ffd58a;outline-offset:3px}
+.top-actions{align-items:center;flex-shrink:0}.brand{min-width:0}.brand h1,.brand p{overflow-wrap:break-word}.ornament span{overflow-wrap:anywhere}
+@media(max-width:680px){.topbar{flex-wrap:wrap;gap:10px}.brand{flex:1 1 100%}.top-actions{flex:1 1 100%;justify-content:space-between;gap:6px;flex-wrap:wrap}.language-picker{padding:0 8px}.language-picker select{font-size:12px;padding:8px 0}.brand p{max-width:100%;letter-spacing:1px}.top-actions .primary,.top-actions .secondary{white-space:normal}}
+@media(max-width:380px){.language-picker>span{display:none}.top-actions .primary,.top-actions .secondary{padding:8px;font-size:11px}}
